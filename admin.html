@@ -1,73 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة المدير</title>
-<link rel="stylesheet" href="style.css">
-
-<!-- Firebase JS SDKs -->
-<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-</head>
-<body>
-<div class="container">
-  <h2>طلبات العملاء</h2>
-  <table class="table" id="bookings-table">
-    <thead>
-      <tr>
-        <th>الاسم</th>
-        <th>الهاتف</th>
-        <th>الخدمة</th>
-        <th>العنوان</th>
-        <th>التاريخ</th>
-        <th>الحالة</th>
-      </tr>
-    </thead>
-    <tbody id="bookings-body"></tbody>
-  </table>
-  <p><button id="logout">تسجيل خروج</button></p>
-</div>
-
-<!-- Firebase Config -->
-<script src="firebase.js"></script>
-
-<script>
-  // Firebase Auth و Firestore
-  const auth = firebase.auth();
-  const db = firebase.firestore();
-  window.db = db; // لجعل db متاحة في باقي الأكواد إذا احتجت
-
-  // التحقق من تسجيل الدخول
-  auth.onAuthStateChanged(user => {
-    if (!user) {
-      // إذا لم يكن هناك مستخدم مسجل الدخول، تحويل إلى صفحة login.html
-      return window.location.href = 'login.html';
-    }
-
-    // عرض البيانات من Firestore
-    db.collection('bookings').orderBy('createdAt', 'desc').onSnapshot(snap => {
-      const tbody = document.getElementById('bookings-body');
-      tbody.innerHTML = '';
-      snap.forEach(doc => {
-        const d = doc.data();
-        tbody.innerHTML += `<tr>
-          <td>${d.name}</td>
-          <td>${d.phone}</td>
-          <td>${d.service}</td>
-          <td>${d.address}</td>
-          <td>${d.date}</td>
-          <td>${d.status}</td>
-        </tr>`;
-      });
-    });
-  });
-
-  // زر تسجيل الخروج
-  document.getElementById('logout').addEventListener('click', () => {
-    auth.signOut().then(() => window.location.href = 'login.html');
-  });
-</script>
-</body>
-</html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d2c"><title>لوحة إدارة ASH</title><link rel="stylesheet" href="style.css"><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script><script defer src="firebase.js"></script><script defer src="admin.js"></script></head>
+<body class="admin-page"><header class="admin-top"><div class="admin-top-inner"><div><h1>ASH — لوحة الإدارة</h1><p>إدارة طلبات العملاء ومتابعة الحجوزات</p></div><button id="logout" class="btn btn-outline" type="button">تسجيل الخروج</button></div></header>
+<main class="admin-wrap">
+ <section class="stats-grid"><div class="stat-card"><span>إجمالي الطلبات</span><strong id="total-count">—</strong></div><div class="stat-card"><span>طلبات جديدة</span><strong id="new-count">—</strong></div><div class="stat-card"><span>طلبات مكتملة</span><strong id="done-count">—</strong></div></section>
+ <section class="panel"><div class="admin-toolbar"><input id="search-bookings" type="search" placeholder="ابحث بالاسم أو الهاتف أو المنطقة…" aria-label="بحث في الطلبات"><select id="status-filter" aria-label="تصفية حسب الحالة"><option value="">كل الحالات</option><option value="جديد">جديد</option><option value="قيد المعالجة">قيد المعالجة</option><option value="مكتمل">مكتمل</option><option value="ملغي">ملغي</option></select><button id="refresh" class="btn btn-dark" type="button">تحديث القائمة</button></div>
+ <div class="table-wrap"><table class="table"><thead><tr><th>العميل</th><th>الهاتف</th><th>الخدمة</th><th>العنوان</th><th>التاريخ</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="bookings-body"><tr><td colspan="7" class="empty-state">جارٍ تحميل الطلبات…</td></tr></tbody></table></div><p id="admin-message" class="form-message" role="status" aria-live="polite"></p></section>
+</main></body></html>
